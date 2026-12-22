@@ -15,7 +15,7 @@ header{background:var(--or);color:#fff;padding:20px 0 0;margin-bottom:18px}heade
 .box{max-width:420px;display:grid;gap:14px;padding-bottom:40px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
 .lots{display:flex;gap:8px;margin:14px 0 18px}.lots button{flex:1;font-size:18px}.lots [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;padding-bottom:40px}.area{background:var(--soft);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}.area ul{margin:0;padding-left:20px;font-size:15px}.area img{width:100%;border-radius:8px;display:block}
-.cam{margin-top:auto;position:relative;display:grid;place-items:center;min-height:52px;background:var(--or);color:#fff;border-radius:8px;font-weight:600}.cam input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.cam:focus-within{outline:3px solid #f59f5a;outline-offset:2px}
+.tuju{outline:3px solid var(--or)}.cam{margin-top:auto;position:relative;display:grid;place-items:center;min-height:52px;background:var(--or);color:#fff;border-radius:8px;font-weight:600}.cam input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.cam:focus-within{outline:3px solid #f59f5a;outline-offset:2px}
 .redo{border:2px solid var(--bad);border-radius:12px;padding:14px;margin-bottom:18px;display:grid;gap:10px}
 .st{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}.mu{color:var(--mute)}
 .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;font-size:14px;line-height:1.2}.sum b{font-size:30px;display:block}
@@ -46,7 +46,8 @@ const ST={ok:['ok','OK'],bad:['bad','Cuci balik'],wait:['mu','Tunggu semak']},RO
 const F=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const parts=d=>Object.fromEntries(F.formatToParts(d).map(p=>[p.type,p.value])),fmt=d=>{const p=parts(new Date(d));return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}:${p.second}`};
 const hour=(t,day)=>{const p=parts(new Date(t)),h=+p.hour+p.minute/60;return `${p.year}-${p.month}-${p.day}`>day?h+24:h};
-let token='',me=null,slot=null,off=0,lot='8',tab='',today=[],rows=[],draft={},urls={},camAt=0,busy=false,mt;
+const Q=new URLSearchParams(location.search),qa=AREA.find(x=>x.k.toLowerCase()===(Q.get('kawasan')||'').toLowerCase())?.k||'',ql=LOT.includes(Q.get('lot'))?Q.get('lot'):'';let jump=!!(qa&&ql);
+let token='',me=null,slot=null,off=0,lot='8',tab='',today=[],rows=[],draft={},urls={},camAt=0,busy=false,mt;if(jump)lot=ql;
 try{token=localStorage.zoToken||'';$('nm').value=localStorage.zoName||''}catch(_){}
 const say=m=>{$('msg').textContent=m;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,3500)};
 const now=()=>Date.now()+off;
@@ -56,14 +57,14 @@ async function api(action,data={},form){const headers={apikey:ZAM.key};if(token)
 const run=async f=>{if(busy)return;busy=true;try{await f()}catch(e){say(e.message)}finally{busy=false}};
 const load=async f=>{try{await f()}catch(e){say(e.message)}};
 function out(){token='';me=null;draft={};urls={};today=[];rows=[];try{localStorage.removeItem('zoToken')}catch(_){}$('dlg').open&&$('dlg').close();for(const i of['staf','leader','ahli','nav','keluar'])$(i).hidden=true;$('siapa').textContent='Semakan kebersihan Restoran Zam Ikan Bakar';$('masuk').hidden=false}
-let first=false;
+let first=false,scrolled=false;
 async function boot(){if(token){try{await loadToday();return enter()}catch(e){if(token){say(e.message);setTimeout(boot,8000);return}}}
  out();try{first=!(await api('status')).ready}catch(e){say(e.message)}
- $('mt').textContent=first?'Cipta akaun manager':'Log masuk';$('mi').textContent=first?'Akaun pertama ini menjadi Manager. Pilih PIN 6 angka yang susah diteka.':'Tiada akaun atau lupa PIN? Minta manager.';$('mb').textContent=first?'Cipta akaun':'Masuk'}
+ $('mt').textContent=first?'Cipta akaun manager':'Log masuk';$('mi').textContent=first?'Akaun pertama ini menjadi Manager. Pilih PIN 6 angka yang susah diteka.':(jump?`QR Lot ${ql}, ${qa}. `:'')+'Untuk staf Restoran Zam sahaja. Tiada akaun atau lupa PIN? Minta manager.';$('mb').textContent=first?'Cipta akaun':'Masuk'}
 $('masuk').onsubmit=e=>{e.preventDefault();run(async()=>{const r=await api(first?'setup':'login',{name:$('nm').value.trim(),pin:$('pin').value});token=r.token;first=false;$('pin').value='';try{localStorage.zoToken=token;localStorage.zoName=$('nm').value.trim()}catch(_){}await loadToday();enter()})};
 $('keluar').onclick=()=>run(async()=>{try{await api('logout')}finally{out();boot()}});
 async function loadToday(){const r=await api('today');me=r.me;slot=r.slot;today=r.records}
-function enter(){$('masuk').hidden=true;$('keluar').hidden=false;$('siapa').textContent=`${me.name}, ${ROLE[me.role]}`;$('nav').hidden=me.role==='staf';document.querySelector('[data-t=ahli]').hidden=me.role!=='manager';$('tarikh').value=$('tarikh').max=slot.day;show(me.role==='staf'?'staf':'leader')}
+function enter(){$('masuk').hidden=true;$('keluar').hidden=false;$('siapa').textContent=`${me.name}, ${ROLE[me.role]}`;$('nav').hidden=me.role==='staf';document.querySelector('[data-t=ahli]').hidden=me.role!=='manager';$('tarikh').value=$('tarikh').max=slot.day;show(jump||me.role==='staf'?'staf':'leader')}
 function show(t){tab=t;for(const i of['staf','leader','ahli'])$(i).hidden=i!==t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='staf')staf();if(t==='leader')load(board);if(t==='ahli')load(ahli)}
 $('nav').onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
 const last=(a,l,x,s)=>a.filter(r=>r.lot===l&&r.area===x&&r.sesi===s).pop();
@@ -73,8 +74,8 @@ function staf(){const S=SESI.find(s=>s.k===slot.sesi);$('slot').innerHTML=`Sesi 
 $('lots').innerHTML=LOT.map(l=>`<button data-l="${l}" aria-pressed="${l===lot}">Lot ${l}</button>`).join('');
 const re=[];for(const l of LOT)for(const x of AREA)for(const s of SESI){if(l===lot&&s.k===slot.sesi)continue;const r=last(today,l,x.k,s.k);if(r&&r.status==='bad')re.push([r,l,x.k,s.k])}
 $('redo').innerHTML=re.map(([r,l,x,s])=>`<div class="redo"><div><b class="bad">Cuci balik: Lot ${l}, ${x}, ${s}</b><p>${esc(r.note)}</p></div>${l!==lot?`<button data-l="${l}">Buka Lot ${l}</button>`:draft[l+x+s]?prev(draft[l+x+s],x,s):cam(x,s,'Ambil gambar semula')}</div>`).join('');
-$('areas').innerHTML=AREA.map(x=>{const s=slot.sesi,r=last(today,lot,x.k,s),q=draft[lot+x.k+s];return `<section class="area"><h2>${x.k}</h2>${q?prev(q,x.k,s):`<ul>${x.s.map(i=>`<li>${i}</li>`).join('')}</ul>${r?`<p class="st ${ST[r.status][0]}">${ST[r.status][1]}${r.note?': '+esc(r.note):''}</p><p class="mu">Dihantar ${esc(r.member_name)}, ${fmt(r.taken_at)}</p>`:''}${r&&r.status!=='bad'?'':cam(x.k,s,r?'Ambil gambar semula':'Ambil gambar')}`}</section>`}).join('');
-document.querySelectorAll('.cam input').forEach(i=>{i.onclick=()=>camAt=Date.now();i.onchange=()=>take(i)})}
+$('areas').innerHTML=AREA.map(x=>{const s=slot.sesi,r=last(today,lot,x.k,s),q=draft[lot+x.k+s];return `<section class="area${jump&&lot===ql&&x.k===qa?' tuju':''}" id="a-${x.k}"><h2>${x.k}</h2>${q?prev(q,x.k,s):`<ul>${x.s.map(i=>`<li>${i}</li>`).join('')}</ul>${r?`<p class="st ${ST[r.status][0]}">${ST[r.status][1]}${r.note?': '+esc(r.note):''}</p><p class="mu">Dihantar ${esc(r.member_name)}, ${fmt(r.taken_at)}</p>`:''}${r&&r.status!=='bad'?'':cam(x.k,s,r?'Ambil gambar semula':'Ambil gambar')}`}</section>`}).join('');
+document.querySelectorAll('.cam input').forEach(i=>{i.onclick=()=>camAt=Date.now();i.onchange=()=>take(i)});if(jump&&!scrolled){scrolled=true;$('a-'+qa).scrollIntoView({block:'center'})}}
 const jpg=(c,q)=>new Promise((y,n)=>c.toBlob(b=>b?y(b):n(),'image/jpeg',q));
 async function take(el){const f=el.files&&el.files[0];if(!f)return;const a=el.dataset.c,s=el.dataset.s,l=lot;
 if(Date.now()-f.lastModified>3e5){el.value='';return say('Gambar lama tidak diterima. Ambil gambar baru.')}
@@ -82,7 +83,7 @@ try{const u=URL.createObjectURL(f),i=new Image();i.src=u;await i.decode();const 
 const t=document.createElement('canvas'),m=240/Math.max(c.width,c.height);t.width=c.width*m;t.height=c.height*m;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
 const z=Math.max(12,c.width/26),b=z*3.4;g.fillStyle='#000b';g.fillRect(0,c.height-b,c.width,b);g.fillStyle='#fff';g.font=`700 ${z*1.15}px sans-serif`;g.fillText(fmt(now()),z*.7,c.height-b+z*1.4,c.width-z*1.4);g.font=`${z*.9}px sans-serif`;g.fillText(`Zam Ikan Bakar | Lot ${l} | ${a} | ${s} | ${me.name}`,z*.7,c.height-b+z*2.7,c.width-z*1.4);
 draft[l+a+s]={photo:await jpg(c,.72),thumb:await jpg(t,.7),img:c.toDataURL('image/jpeg',.6)};camAt=0;staf()}catch(_){say('Gambar tidak dapat dibuka. Cuba ambil semula.')}}
-$('staf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{l,x,h,s}=b.dataset;if(l){lot=l;staf()}if(x){delete draft[lot+x+s];staf()}
+$('staf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{l,x,h,s}=b.dataset;if(l){lot=l;jump=jump&&l===ql;staf()}if(x){delete draft[lot+x+s];staf()}
 if(h&&!busy){const k=lot+h+s,q=draft[k],L=lot;b.disabled=true;b.textContent='Menghantar...';run(async()=>{try{const f=new FormData();f.append('lot',L);f.append('area',h);f.append('sesi',s);f.append('photo',q.photo,'p.jpg');f.append('thumb',q.thumb,'t.jpg');await api('upload',{},f);delete draft[k];say(`${h} Lot ${L} dihantar untuk semakan`);await loadToday()}finally{if(me)staf()}})}};
 async function board(){const r=await api('board',{day:$('tarikh').value,have:Object.keys(urls).filter(i=>Date.now()-urls[i].t<36e6)});slot=r.slot;$('tarikh').max=slot.day;rows=r.records;rows.forEach(q=>{if(q.url)urls[q.id]={u:q.url,t:Date.now()}});paint(r.day)}
 const miss=(d,s)=>d<slot.day||hour(now(),slot.day)>=s.h;
