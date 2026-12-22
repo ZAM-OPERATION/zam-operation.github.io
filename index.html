@@ -26,8 +26,8 @@ body.luar .box{padding:0;max-width:none}body.luar #mb{min-height:52px;font-size:
 .redo{border:2px solid var(--bad);border-radius:12px;padding:14px;margin-bottom:18px;display:grid;gap:10px}
 .st{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}.mu{color:var(--mute)}
 .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;font-size:14px;line-height:1.2}.sum b{font-size:30px;display:block}
-.lot{margin-bottom:26px}.lot h2{margin-bottom:8px}.g{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));gap:6px}.g>div{font-size:13px;font-weight:600;align-self:center}
-.c{padding:0;overflow:hidden;min-height:84px;font-size:13px;line-height:1.25;display:flex;flex-direction:column;background:var(--soft)}.c img{width:100%;height:56px;object-fit:cover}.c span{padding:5px 2px;margin:auto}
+.lot{margin-bottom:26px}.lot h2{margin-bottom:8px}.g{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr));gap:4px}.g>div{font-size:12px;font-weight:600;align-self:center}
+.c{padding:0;overflow:hidden;min-height:84px;font-size:12px;line-height:1.25;display:flex;flex-direction:column;background:var(--soft)}.c img{width:100%;height:56px;object-fit:cover}.c span{padding:5px 2px;margin:auto}
 dialog{border:0;border-radius:14px;padding:16px;width:min(560px,94vw);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog img{width:100%;max-height:50vh;min-height:160px;object-fit:contain;border-radius:8px;background:#000}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mem{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
 #msg{position:fixed;z-index:9;bottom:92px;left:16px;right:16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);padding:14px;border-radius:10px;text-align:center;font-weight:600}
@@ -49,7 +49,7 @@ dialog{border:0;border-radius:14px;padding:16px;width:min(560px,94vw);background
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LOT=['8','9','11'],AREA=[{k:'Tandas',s:['Mangkuk, lantai dan dinding disental','Tiada tisu bersepah, tong sampah kosong','Sabun dan tisu cukup, tiada bau','Ambil gambar masa tandas kosong']},{k:'Sinki',s:['Sinki dan paip bersih, tidak tersumbat','Cermin dan kaunter dilap kering','Sabun dan tisu tangan cukup']},{k:'Lantai',s:['Sapu dan mop, termasuk bawah meja','Tiada sisa makanan atau minyak','Kering, tidak licin']}];
-const SESI=[{k:'Pagi',h:10,w:'10.00 pagi'},{k:'Tengah hari',h:14,w:'2.00 petang'},{k:'Petang',h:17,w:'5.00 petang'},{k:'Malam',h:21,w:'9.00 malam'}];
+const SESI=[{k:'Pagi',h:10,w:'10.00 pagi'},{k:'Tengah hari',h:14,w:'2.00 petang'},{k:'Petang',h:17,w:'5.00 petang'},{k:'Malam',h:21,w:'9.00 malam'},{k:'Tutup',h:23.5,w:'11.30 malam'}];
 const ST={ok:['ok','OK'],bad:['bad','Cuci balik'],wait:['mu','Tunggu semak']},ROLE={staf:'Staf',leader:'Supervisor',manager:'Manager'};
 const F=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const parts=d=>Object.fromEntries(F.formatToParts(d).map(p=>[p.type,p.value])),fmt=d=>{const p=parts(new Date(d));return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}:${p.second}`};
