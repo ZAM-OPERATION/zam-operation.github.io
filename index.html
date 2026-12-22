@@ -61,7 +61,7 @@ dialog{border:0;border-radius:14px;padding:16px;width:min(560px,94vw);background
 <div id="agam"></div><label class="cam" style="background:var(--ink);color:var(--bg)"><span style="margin:0">Tambah gambar (jika ada)</span><input type="file" accept="image/*" id="afile" aria-label="Tambah gambar"></label><button class="pri" style="min-height:52px">Hantar report</button></form>
 <div class="hd" style="margin:26px 0 12px"><h2 id="atajuk"></h2><select id="atapis" style="width:auto" aria-label="Tapis"><option value="buka">Belum selesai</option><option value="semua">Semua</option></select></div><div id="asenarai"></div></section>
 <section id="ahli" hidden><div style="display:flex;justify-content:space-between;margin-bottom:12px"><h2>Senarai staf</h2><button class="pri" id="tambah">Tambah staf</button></div><div id="senarai"></div><div id="gdrive" style="margin-top:26px"></div></section>
-</main><dialog id="dlg"></dialog><div id="msg" role="status" hidden></div>
+<section id="nkad" class="kad" style="margin-top:26px" hidden></section></main><dialog id="dlg"></dialog><div id="msg" role="status" hidden></div>
 <script src="config.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -83,7 +83,7 @@ async function api(action,data={},form,fn='api'){const headers={apikey:ZAM.key};
 const run=async f=>{if(busy)return;busy=true;try{await f()}catch(e){say(e.message)}finally{busy=false}};
 const boss=()=>me.role==='manager'||me.role==='assistant',urus=t=>me.role==='manager'||(boss()&&t.kind!=='staf');
 const load=async f=>{try{await f()}catch(e){say(e.message)}};
-function out(){token='';me=null;draft={};urls={};today=[];rows=[];try{localStorage.removeItem('zoToken')}catch(_){}$('dlg').open&&$('dlg').close();for(const i of['staf','leader','laporan','aduan','ahli','nav','keluar','daftar','sah'])$(i).hidden=true;$('siapa').textContent='';document.body.className='luar';$('masuk').hidden=false}
+function out(){token='';me=null;draft={};urls={};today=[];rows=[];try{localStorage.removeItem('zoToken')}catch(_){}$('dlg').open&&$('dlg').close();for(const i of['staf','leader','laporan','aduan','ahli','nav','keluar','daftar','sah'])$(i).hidden=true;$('nkad').hidden=true;$('siapa').textContent='';document.body.className='luar';$('masuk').hidden=false}
 let first=false,scrolled=false;
 const LINK='https://zam-operation.github.io',kapi=(a,d)=>api(a,d,undefined,'akaun'),wa=(p,t)=>`https://wa.me/${p}?text=${encodeURIComponent(t)}`;
 async function lanjut(){const q=await kapi('me');if(q.me.verified){await loadToday();enter()}else gate(q)}
@@ -99,10 +99,10 @@ async function boot(){if(token){try{return await lanjut()}catch(e){if(token){say
 $('masuk').onsubmit=e=>{e.preventDefault();run(async()=>{const r=await api(first?'setup':'login',{name:$('nm').value.trim(),pin:$('pin').value});token=r.token;first=false;$('pin').value='';try{localStorage.zoToken=token;localStorage.zoName=$('nm').value.trim()}catch(_){}await lanjut()})};
 $('keDaftar').onclick=()=>{$('masuk').hidden=true;$('daftar').hidden=false};$('keMasuk').onclick=()=>{$('daftar').hidden=true;$('masuk').hidden=false};
 $('daftar').onsubmit=e=>{e.preventDefault();if($('dp').value!==$('dp2').value)return say('PIN tidak sama');run(async()=>{const q=await kapi('register',{name:$('dn').value,phone:$('dt').value,pin:$('dp').value});token=q.token;try{localStorage.zoToken=token;localStorage.zoName=$('dn').value.trim()}catch(_){}$('daftar').reset();await lanjut()})};
-$('keluar').onclick=()=>run(async()=>{try{await api('logout')}finally{out();boot()}});
+$('keluar').onclick=()=>run(async()=>{try{await matiNotis().catch(()=>{});await api('logout')}finally{out();boot()}});
 async function loadToday(){const r=await api('today');me=r.me;slot=r.slot;today=r.records}
-function enter(){document.body.className='';kon=null;$('baru').hidden=$('tunggu').hidden=true;for(const i of['masuk','daftar','sah'])$(i).hidden=true;$('keluar').hidden=false;$('siapa').textContent=`${me.name}, ${ROLE[me.role]}`;$('nav').hidden=false;for(const t of['leader','laporan'])document.querySelector(`[data-t=${t}]`).hidden=me.role==='staf';document.querySelector('[data-t=ahli]').hidden=!boss();$('tambah').hidden=me.role!=='manager';if(boss()){load(lencana);load(async()=>tunggu((await kapi('members')).members))}$('tarikh').value=$('tarikh').max=$('ltar').value=$('ltar').max=slot.day;$('ubahq').hidden=me.role!=='manager';show(jump||me.role==='staf'?'staf':'leader')}
-function show(t){tab=t;for(const i of['staf','leader','laporan','aduan','ahli'])$(i).hidden=i!==t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='staf')staf();if(t==='leader')load(board);if(t==='ahli')load(ahli);if(t==='laporan')load(laporan);if(t==='aduan')load(aduan)}
+function enter(){document.body.className='';kon=null;$('baru').hidden=$('tunggu').hidden=true;for(const i of['masuk','daftar','sah'])$(i).hidden=true;$('keluar').hidden=false;$('siapa').textContent=`${me.name}, ${ROLE[me.role]}`;$('nav').hidden=false;for(const t of['leader','laporan'])document.querySelector(`[data-t=${t}]`).hidden=me.role==='staf';document.querySelector('[data-t=ahli]').hidden=!boss();$('tambah').hidden=me.role!=='manager';if(boss()){load(lencana);load(async()=>tunggu((await kapi('members')).members))}$('tarikh').value=$('tarikh').max=$('ltar').value=$('ltar').max=slot.day;$('ubahq').hidden=me.role!=='manager';show(jump||me.role==='staf'?'staf':'leader');setTimeout(()=>load(tawar),900)}
+function show(t){tab=t;load(kadNotis);for(const i of['staf','leader','laporan','aduan','ahli'])$(i).hidden=i!==t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='staf')staf();if(t==='leader')load(board);if(t==='ahli')load(ahli);if(t==='laporan')load(laporan);if(t==='aduan')load(aduan)}
 $('nav').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t){show(t);scrollTo(0,0)}};
 const IK={Tandas:'<path d="M6 3h9v7H6zM5 10h14c0 4-2 6-5 7v4H8v-4c-2-1-3-3-3-7z"/>',Sinki:'<path d="M3 13h18c0 4-3 7-6 7H9c-3 0-6-3-6-7zM12 13V6a2.500 2.500 0 0 1 5 0v1"/>',Lantai:'<path d="M14 3 11 13M7 13h8l2 8H4z M8 17v4M12 17v4"/>'};
 const last=(a,l,x,s)=>a.filter(r=>r.lot===l&&r.area===x&&r.sesi===s).pop();
@@ -207,5 +207,29 @@ if(wa){const r=lap.reports.find(x=>x.id===wa),t=`*LAPORAN SHIFT ${r.shift.toUppe
 $('ubahq').onclick=()=>{$('dlg').innerHTML=`<form class="box" style="padding:0" id="qf"><h2>Ubah 5 soalan</h2><p class="mu">Setiap soalan dijawab Baik atau Ada isu.</p>${lap.questions.map((q,i)=>`<label><span>Soalan ${i+1}</span><textarea required minlength="5" maxlength="200">${esc(q.text)}</textarea></label>`).join('')}<div class="acts"><button type="button" data-close>Batal</button><button class="pri">Simpan</button></div></form>`;$('dlg').showModal();
 $('qf').onsubmit=e=>{e.preventDefault();const texts=[...$('qf').querySelectorAll('textarea')].map(t=>t.value);run(async()=>{await lapi('questions',{texts});$('dlg').close();await laporan();say('Soalan disimpan')})}};
 setInterval(()=>{if(!me||document.hidden||$('dlg').open||busy)return;if(tab==='leader')load(board);if(tab==='staf'&&Date.now()-camAt>12e4)load(async()=>{await loadToday();staf()})},60000);
+// Pasang di Home Screen dan notis tugas
+const napi=(a,d)=>api(a,d,undefined,'notis'),pasang=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(navigator.userAgent);
+const boleh='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,sekali=k=>{try{if(localStorage[k])return false;localStorage[k]='1';return true}catch(_){return false}};
+let ajak=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ajak=e});addEventListener('appinstalled',()=>{ajak=null;say('ZAM OPERATION dah ada di Home Screen')});
+const swr='serviceWorker'in navigator?navigator.serviceWorker.register('sw.js').catch(()=>null):null;
+const langganan=async()=>{if(!boleh)return null;const w=await swr;return w?w.pushManager.getSubscription():null};
+const kunci=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function hidupNotis(){if(await Notification.requestPermission()!=='granted')throw Error('Notis disekat. Benarkan notis untuk ZAM OPERATION dalam tetapan telefon.');
+await swr;const w=await navigator.serviceWorker.ready,key=(await napi('key')).key;let s=await w.pushManager.getSubscription();
+const sama=s&&s.options.applicationServerKey&&[...new Uint8Array(s.options.applicationServerKey)].join()===[...kunci(key)].join();if(s&&!sama){await s.unsubscribe();s=null}
+if(!s)try{s=await w.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kunci(key)})}catch(_){throw Error('Telefon ini tidak dapat hidupkan notis. Kemas kini browser dan cuba lagi.')}
+await napi('sub',{sub:s.toJSON()})}
+async function matiNotis(){const s=await langganan();if(s){await napi('off',{endpoint:s.endpoint});await s.unsubscribe()}}
+function caraPasang(){const L=ios?['Tekan butang <b>Share</b> (kotak dengan anak panah ke atas)','Skrol ke bawah, tekan <b>Add to Home Screen</b>','Tekan <b>Add</b>','Buka ZAM OPERATION dari Home Screen dan log masuk']:['Tekan <b>⋮</b> di atas kanan','Tekan <b>Add to Home screen</b> atau <b>Install app</b>','Tekan <b>Install</b>'];
+$('dlg').innerHTML=`<div class="box" style="padding:0;max-width:none"><div class="hd"><img src="zam-icon.png" alt="" style="width:56px;height:56px;min-height:0;border-radius:13px;flex:none"><h2>Simpan di Home Screen</h2></div><p>Senang buka, macam app biasa.${ios?' Kena simpan dulu untuk dapat notis tugas.':''}</p>${ajak?'<button class="pri" id="pp" style="min-height:52px">Pasang sekarang</button>':`<ol style="margin:0;padding-left:22px;display:grid;gap:8px">${L.map(x=>`<li>${x}</li>`).join('')}</ol>`}<button data-close>${ajak?'Nanti':'Tutup'}</button></div>`;
+if(!$('dlg').open)$('dlg').showModal();if($('pp'))$('pp').onclick=async()=>{const a=ajak;ajak=null;$('dlg').close();await a.prompt()}}
+function tanyaNotis(){$('dlg').innerHTML=`<div class="box" style="padding:0;max-width:none"><h2>Hidupkan notis tugas?</h2><p>Telefon akan ingatkan jika gambar belum dihantar atau ada kawasan perlu cuci balik.</p><button class="pri" id="nh" style="min-height:52px">Hidupkan notis</button><button data-close>Nanti</button></div>`;
+$('dlg').showModal();$('nh').onclick=()=>run(async()=>{try{await hidupNotis();$('dlg').close();say('Notis dihidupkan')}finally{await kadNotis()}})}
+async function tawar(){if(!me)return;if(boleh&&Notification.permission==='granted'){const s=await langganan();if(s)await napi('sub',{sub:s.toJSON()})}
+if($('dlg').open||busy)return;if(!pasang&&(ios||android)&&sekali('zoPasang'))return caraPasang();if(boleh&&(pasang||!ios)&&Notification.permission==='default'&&sekali('zoNotis'))tanyaNotis()}
+async function kadNotis(){const K=$('nkad');K.hidden=!me||!['staf','ahli'].includes(tab);if(K.hidden)return;const hp=boleh&&(pasang||!ios),s=hp&&Notification.permission==='granted'?await langganan():null;
+K.innerHTML=`<div class="hd"><h2>Notis tugas</h2><span class="chip ${s?'ok':'mu'}">${s?'Hidup':'Mati'}</span></div><p class="mu">${s?'Anda akan diingatkan jika tugas belum selesai.':hp?'Hidupkan supaya telefon ingatkan tugas yang belum selesai.':ios?'Simpan app ini di Home Screen dulu untuk dapat notis.':'Browser ini tidak menyokong notis. Guna Chrome.'}</p>${s?'<div class="acts" style="margin:0"><button data-n="uji">Hantar ujian</button><button data-n="mati">Matikan</button></div>':hp?'<button class="pri" data-n="hidup">Hidupkan notis</button>':''}${!pasang&&(ios||android)?'<button data-n="pasang">Simpan di Home Screen</button>':''}`}
+$('nkad').onclick=e=>{const n=e.target.dataset.n;if(!n)return;if(n==='pasang')return caraPasang();run(async()=>{try{if(n==='hidup'){await hidupNotis();say('Notis dihidupkan')}if(n==='mati'){await matiNotis();say('Notis dimatikan')}if(n==='uji'){await napi('test',{endpoint:(await langganan()).endpoint});say('Notis ujian dihantar')}}finally{await kadNotis()}})};
 boot();
 }</script></body></html>
