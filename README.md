@@ -1,6 +1,6 @@
 # ZAM OPERATION
 
-Sistem semakan kebersihan Restoran Zam Ikan Bakar (Lot 8, 9 dan 11).
+Sistem operasi Restoran Zam Ikan Bakar (Lot 8, 9 dan 11): semakan kebersihan dan laporan harian supervisor.
 Laman statik untuk GitHub Pages, dengan Supabase sebagai database, storan gambar dan API.
 
 - `index.html` : laman staf, leader dan manager
