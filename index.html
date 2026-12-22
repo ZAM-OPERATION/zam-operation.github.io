@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZAM OPERATION</title><meta name="robots" content="noindex"><meta name="theme-color" content="#d9480f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110d);--ink:light-dark(#231710,#fff3ea);--soft:light-dark(#fff0e4,#2a1d15);--line:light-dark(#e6cfbd,#4b3527);--mute:light-dark(#6b5345,#cbb3a3);--or:#d9480f;--ok:light-dark(#17693a,#7edba0);--bad:light-dark(#b3141c,#ff9a96)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;font-weight:600}button:disabled{cursor:default}
+select,input:not([type=file]){min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;width:100%}
+:focus-visible{outline:3px solid #f59f5a;outline-offset:2px}.w{max-width:1040px;margin:auto;padding:0 16px}h2{font-size:22px;margin:0 0 4px}p{margin:0}
+.pri{background:var(--or);color:#fff;border-color:var(--or)}[hidden]{display:none!important}label span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+header{background:var(--or);color:#fff;padding:20px 0 0;margin-bottom:18px}header .t{display:flex;justify-content:space-between;align-items:start;gap:12px;padding-bottom:16px}h1{font-size:32px;line-height:1.05;margin:0 0 6px;font-weight:800}
+#keluar{background:transparent;color:#fff;border-color:#fff8}nav{display:flex;gap:4px}nav button{background:transparent;color:#fff;border:0;border-radius:8px 8px 0 0;flex:1;max-width:220px;padding:8px}nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.box{max-width:420px;display:grid;gap:14px;padding-bottom:40px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.lots{display:flex;gap:8px;margin:14px 0 18px}.lots button{flex:1;font-size:18px}.lots [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;padding-bottom:40px}.area{background:var(--soft);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}.area ul{margin:0;padding-left:20px;font-size:15px}.area img{width:100%;border-radius:8px;display:block}
+.cam{margin-top:auto;position:relative;display:grid;place-items:center;min-height:52px;background:var(--or);color:#fff;border-radius:8px;font-weight:600}.cam input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.cam:focus-within{outline:3px solid #f59f5a;outline-offset:2px}
+.redo{border:2px solid var(--bad);border-radius:12px;padding:14px;margin-bottom:18px;display:grid;gap:10px}
+.st{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}.mu{color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;font-size:14px;line-height:1.2}.sum b{font-size:30px;display:block}
+.lot{margin-bottom:26px}.lot h2{margin-bottom:8px}.g{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));gap:6px}.g>div{font-size:13px;font-weight:600;align-self:center}
+.c{padding:0;overflow:hidden;min-height:84px;font-size:13px;line-height:1.25;display:flex;flex-direction:column;background:var(--soft)}.c img{width:100%;height:56px;object-fit:cover}.c span{padding:5px 2px;margin:auto}
+dialog{border:0;border-radius:14px;padding:16px;width:min(560px,94vw);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog img{width:100%;max-height:50vh;min-height:160px;object-fit:contain;border-radius:8px;background:#000}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mem{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
+#msg{position:fixed;z-index:9;bottom:16px;left:16px;right:16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);padding:14px;border-radius:10px;text-align:center;font-weight:600}
+@media print{header,nav,#msg{display:none}}
+</style></head><body>
+<header><div class="w"><div class="t"><div><h1>ZAM OPERATION</h1><p id="siapa">Semakan kebersihan Restoran Zam Ikan Bakar</p></div><button id="keluar" hidden>Keluar</button></div>
+<nav role="tablist" id="nav" hidden><button role="tab" data-t="staf">Ambil gambar</button><button role="tab" data-t="leader">Semak</button><button role="tab" data-t="ahli">Staf</button></nav></div></header>
+<main class="w">
+<form id="masuk" class="box" hidden><h2 id="mt">Log masuk</h2><p id="mi" class="mu"></p>
+<label><span>Nama</span><input id="nm" autocomplete="username" required minlength="2" maxlength="40"></label>
+<label><span>PIN 6 angka</span><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required></label>
+<button class="pri" id="mb">Masuk</button></form>
+<section id="staf" hidden><p id="slot"></p><div class="lots" id="lots"></div><div id="redo"></div><div class="areas" id="areas"></div></section>
+<section id="leader" hidden><div class="row"><label><span>Tarikh</span><input type="date" id="tarikh"></label></div><div class="sum" id="sum"></div><div id="board"></div><button class="pri" id="salin">Salin ringkasan untuk WhatsApp</button><p style="height:40px"></p></section>
+<section id="ahli" hidden><div style="display:flex;justify-content:space-between;margin-bottom:12px"><h2>Senarai staf</h2><button class="pri" id="tambah">Tambah staf</button></div><div id="senarai"></div></section>
+</main><dialog id="dlg"></dialog><div id="msg" role="status" hidden></div>
+<script src="config.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LOT=['8','9','11'],AREA=[{k:'Tandas',s:['Mangkuk, lantai dan dinding disental','Tiada tisu bersepah, tong sampah kosong','Sabun dan tisu cukup, tiada bau','Ambil gambar masa tandas kosong']},{k:'Sinki',s:['Sinki dan paip bersih, tidak tersumbat','Cermin dan kaunter dilap kering','Sabun dan tisu tangan cukup']},{k:'Lantai',s:['Sapu dan mop, termasuk bawah meja','Tiada sisa makanan atau minyak','Kering, tidak licin']}];
+const SESI=[{k:'Pagi',h:10,w:'10.00 pagi'},{k:'Tengah hari',h:14,w:'2.00 petang'},{k:'Petang',h:17,w:'5.00 petang'},{k:'Malam',h:21,w:'9.00 malam'}];
+const ST={ok:['ok','OK'],bad:['bad','Cuci balik'],wait:['mu','Tunggu semak']},ROLE={staf:'Staf',leader:'Leader',manager:'Manager'};
+const F=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const parts=d=>Object.fromEntries(F.formatToParts(d).map(p=>[p.type,p.value])),fmt=d=>{const p=parts(new Date(d));return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}:${p.second}`};
+const hour=(t,day)=>{const p=parts(new Date(t)),h=+p.hour+p.minute/60;return `${p.year}-${p.month}-${p.day}`>day?h+24:h};
+let token='',me=null,slot=null,off=0,lot='8',tab='',today=[],rows=[],draft={},urls={},camAt=0,busy=false,mt;
+try{token=localStorage.zoToken||'';$('nm').value=localStorage.zoName||''}catch(_){}
+const say=m=>{$('msg').textContent=m;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,3500)};
+const now=()=>Date.now()+off;
+async function api(action,data={},form){const headers={apikey:ZAM.key};if(token)headers['x-token']=token;let body;if(form){form.append('action',action);body=form}else{headers['content-type']='application/json';body=JSON.stringify({action,...data})}
+ let r,j;try{r=await fetch(ZAM.api,{method:'POST',headers,body});j=await r.json()}catch(_){throw Error('Tiada sambungan internet. Cuba lagi.')}
+ if(j.now)off=j.now-Date.now();if(r.status===401){out();throw Error('Sila log masuk semula')}if(!r.ok)throw Error(j.error||'Ralat. Cuba lagi.');return j}
+const run=async f=>{if(busy)return;busy=true;try{await f()}catch(e){say(e.message)}finally{busy=false}};
+const load=async f=>{try{await f()}catch(e){say(e.message)}};
+function out(){token='';me=null;draft={};urls={};today=[];rows=[];try{localStorage.removeItem('zoToken')}catch(_){}$('dlg').open&&$('dlg').close();for(const i of['staf','leader','ahli','nav','keluar'])$(i).hidden=true;$('siapa').textContent='Semakan kebersihan Restoran Zam Ikan Bakar';$('masuk').hidden=false}
+let first=false;
+async function boot(){if(token){try{await loadToday();return enter()}catch(e){if(token){say(e.message);setTimeout(boot,8000);return}}}
+ out();try{first=!(await api('status')).ready}catch(e){say(e.message)}
+ $('mt').textContent=first?'Cipta akaun manager':'Log masuk';$('mi').textContent=first?'Akaun pertama ini menjadi Manager. Pilih PIN 6 angka yang susah diteka.':'Tiada akaun atau lupa PIN? Minta manager.';$('mb').textContent=first?'Cipta akaun':'Masuk'}
+$('masuk').onsubmit=e=>{e.preventDefault();run(async()=>{const r=await api(first?'setup':'login',{name:$('nm').value.trim(),pin:$('pin').value});token=r.token;first=false;$('pin').value='';try{localStorage.zoToken=token;localStorage.zoName=$('nm').value.trim()}catch(_){}await loadToday();enter()})};
+$('keluar').onclick=()=>run(async()=>{try{await api('logout')}finally{out();boot()}});
+async function loadToday(){const r=await api('today');me=r.me;slot=r.slot;today=r.records}
+function enter(){$('masuk').hidden=true;$('keluar').hidden=false;$('siapa').textContent=`${me.name}, ${ROLE[me.role]}`;$('nav').hidden=me.role==='staf';document.querySelector('[data-t=ahli]').hidden=me.role!=='manager';$('tarikh').value=$('tarikh').max=slot.day;show(me.role==='staf'?'staf':'leader')}
+function show(t){tab=t;for(const i of['staf','leader','ahli'])$(i).hidden=i!==t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(t==='staf')staf();if(t==='leader')load(board);if(t==='ahli')load(ahli)}
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
+const last=(a,l,x,s)=>a.filter(r=>r.lot===l&&r.area===x&&r.sesi===s).pop();
+const cam=(x,s,t)=>`<label class="cam">${t}<input type="file" accept="image/*" capture="environment" data-c="${x}" data-s="${s}" aria-label="${t} ${x}, ${s}"></label>`;
+const prev=(q,x,s)=>`<img src="${q.img}" alt="Gambar ${x}"><div class="acts"><button data-x="${x}" data-s="${s}">Buang</button><button class="pri" data-h="${x}" data-s="${s}">Hantar</button></div>`;
+function staf(){const S=SESI.find(s=>s.k===slot.sesi);$('slot').innerHTML=`Sesi sekarang: <b>${S.k}</b>, siap sebelum ${S.w}`;
+$('lots').innerHTML=LOT.map(l=>`<button data-l="${l}" aria-pressed="${l===lot}">Lot ${l}</button>`).join('');
+const re=[];for(const l of LOT)for(const x of AREA)for(const s of SESI){if(l===lot&&s.k===slot.sesi)continue;const r=last(today,l,x.k,s.k);if(r&&r.status==='bad')re.push([r,l,x.k,s.k])}
+$('redo').innerHTML=re.map(([r,l,x,s])=>`<div class="redo"><div><b class="bad">Cuci balik: Lot ${l}, ${x}, ${s}</b><p>${esc(r.note)}</p></div>${l!==lot?`<button data-l="${l}">Buka Lot ${l}</button>`:draft[l+x+s]?prev(draft[l+x+s],x,s):cam(x,s,'Ambil gambar semula')}</div>`).join('');
+$('areas').innerHTML=AREA.map(x=>{const s=slot.sesi,r=last(today,lot,x.k,s),q=draft[lot+x.k+s];return `<section class="area"><h2>${x.k}</h2>${q?prev(q,x.k,s):`<ul>${x.s.map(i=>`<li>${i}</li>`).join('')}</ul>${r?`<p class="st ${ST[r.status][0]}">${ST[r.status][1]}${r.note?': '+esc(r.note):''}</p><p class="mu">Dihantar ${esc(r.member_name)}, ${fmt(r.taken_at)}</p>`:''}${r&&r.status!=='bad'?'':cam(x.k,s,r?'Ambil gambar semula':'Ambil gambar')}`}</section>`}).join('');
+document.querySelectorAll('.cam input').forEach(i=>{i.onclick=()=>camAt=Date.now();i.onchange=()=>take(i)})}
+const jpg=(c,q)=>new Promise((y,n)=>c.toBlob(b=>b?y(b):n(),'image/jpeg',q));
+async function take(el){const f=el.files&&el.files[0];if(!f)return;const a=el.dataset.c,s=el.dataset.s,l=lot;
+if(Date.now()-f.lastModified>3e5){el.value='';return say('Gambar lama tidak diterima. Ambil gambar baru.')}
+try{const u=URL.createObjectURL(f),i=new Image();i.src=u;await i.decode();const k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+const t=document.createElement('canvas'),m=240/Math.max(c.width,c.height);t.width=c.width*m;t.height=c.height*m;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+const z=Math.max(12,c.width/26),b=z*3.4;g.fillStyle='#000b';g.fillRect(0,c.height-b,c.width,b);g.fillStyle='#fff';g.font=`700 ${z*1.15}px sans-serif`;g.fillText(fmt(now()),z*.7,c.height-b+z*1.4,c.width-z*1.4);g.font=`${z*.9}px sans-serif`;g.fillText(`Zam Ikan Bakar | Lot ${l} | ${a} | ${s} | ${me.name}`,z*.7,c.height-b+z*2.7,c.width-z*1.4);
+draft[l+a+s]={photo:await jpg(c,.72),thumb:await jpg(t,.7),img:c.toDataURL('image/jpeg',.6)};camAt=0;staf()}catch(_){say('Gambar tidak dapat dibuka. Cuba ambil semula.')}}
+$('staf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{l,x,h,s}=b.dataset;if(l){lot=l;staf()}if(x){delete draft[lot+x+s];staf()}
+if(h&&!busy){const k=lot+h+s,q=draft[k],L=lot;b.disabled=true;b.textContent='Menghantar...';run(async()=>{try{const f=new FormData();f.append('lot',L);f.append('area',h);f.append('sesi',s);f.append('photo',q.photo,'p.jpg');f.append('thumb',q.thumb,'t.jpg');await api('upload',{},f);delete draft[k];say(`${h} Lot ${L} dihantar untuk semakan`);await loadToday()}finally{if(me)staf()}})}};
+async function board(){const r=await api('board',{day:$('tarikh').value,have:Object.keys(urls).filter(i=>Date.now()-urls[i].t<36e6)});slot=r.slot;$('tarikh').max=slot.day;rows=r.records;rows.forEach(q=>{if(q.url)urls[q.id]={u:q.url,t:Date.now()}});paint(r.day)}
+const miss=(d,s)=>d<slot.day||hour(now(),slot.day)>=s.h;
+function paint(d){const c={ok:0,wait:0,bad:0,miss:0};$('board').innerHTML=LOT.map(l=>`<section class="lot"><h2>Lot ${l}</h2><div class="g"><div></div>${SESI.map(s=>`<div>${s.k}</div>`).join('')}${AREA.map(x=>`<div>${x.k}</div>`+SESI.map(s=>{const r=last(rows,l,x.k,s.k);if(r){c[r.status]++;const late=hour(r.taken_at,d)>s.h+.5;return `<button class="c" data-r="${r.id}" aria-label="Lot ${l} ${x.k} ${s.k}: ${ST[r.status][1]}"><img src="${esc(urls[r.id]?.u)}" alt=""><span class="${ST[r.status][0]}">${ST[r.status][1]}${late?'<br><b class="bad">Lewat</b>':''}</span></button>`}const m=miss(d,s);if(m)c.miss++;return `<button class="c" disabled><span class="${m?'bad':'mu'}">${m?'Tiada gambar':'Belum masa'}</span></button>`}).join('')).join('')}</div></section>`).join('');
+$('sum').innerHTML=[['ok','OK',c.ok],['mu','Tunggu semak',c.wait],['bad','Cuci balik',c.bad],['bad','Tiada gambar',c.miss]].map(i=>`<div class="${i[0]}"><b>${i[2]}</b>${i[1]}</div>`).join('');return c}
+$('tarikh').onchange=()=>load(board);
+$('board').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=rows.find(q=>q.id===b.dataset.r);run(async()=>{const{url}=await api('photo',{id:r.id});
+$('dlg').innerHTML=`<h2>Lot ${r.lot}, ${r.area}, ${r.sesi}</h2><p style="margin-bottom:10px">${esc(r.member_name)}, diterima server ${fmt(r.taken_at)}${r.reviewed_by?`. Disemak oleh ${esc(r.reviewed_by)}`:''}</p><img src="${esc(url)}" alt="Gambar ${r.area} lot ${r.lot}"><label style="display:block;margin-top:10px"><span>Catatan jika perlu cuci balik</span><input id="nota" maxlength="300" value="${esc(r.note)}" placeholder="Contoh: dinding belum disental"></label><div class="acts"><button id="no" class="bad">Cuci balik</button><button id="ya" class="pri">OK, bersih</button></div><button data-close style="width:100%;margin-top:8px">Tutup</button>`;$('dlg').showModal();
+const done=status=>{const note=$('nota').value.trim();if(status==='bad'&&!note){$('nota').focus();$('nota').style.borderColor='var(--bad)';return}run(async()=>{await api('review',{id:r.id,status,note});$('dlg').close();await board()})};$('ya').onclick=()=>done('ok');$('no').onclick=()=>done('bad')})};
+$('dlg').onclick=e=>{if(e.target.closest('[data-close]'))$('dlg').close()};
+$('salin').onclick=async()=>{const d=$('tarikh').value,c=paint(d),day=d.split('-').reverse().join('/'),L=[];for(const l of LOT)for(const x of AREA)for(const s of SESI){const r=last(rows,l,x.k,s.k);if(r&&r.status==='bad')L.push(`- Lot ${l} ${x.k} ${s.k}: cuci balik (${r.note})`);if(!r&&miss(d,s))L.push(`- Lot ${l} ${x.k} ${s.k}: tiada gambar`)}
+const t=`*REPORT KEBERSIHAN ${day}*\nOK: ${c.ok}\nTunggu semak: ${c.wait}\nCuci balik: ${c.bad}\nTiada gambar: ${c.miss}${L.length?'\n\n*Perlu tindakan:*\n'+L.join('\n'):''}`;try{await navigator.clipboard.writeText(t);say('Ringkasan disalin')}catch(_){$('dlg').innerHTML=`<h2>Ringkasan</h2><pre style="white-space:pre-wrap;user-select:all">${esc(t)}</pre><button data-close>Tutup</button>`;$('dlg').showModal()}};
+let mem=[];async function ahli(){mem=(await api('members')).members;$('senarai').innerHTML=mem.map(m=>`<div class="mem"><div><b>${esc(m.name)}</b><br><span class="${m.active?'mu':'bad'}">${ROLE[m.role]}${m.active?'':', tidak aktif'}</span></div><button data-m="${m.id}">Ubah</button></div>`).join('')}
+function edit(m){$('dlg').innerHTML=`<form class="box" style="padding:0" id="mf"><h2>${m?'Ubah staf':'Tambah staf'}</h2><label><span>Nama</span><input id="fn" required minlength="2" maxlength="40" value="${esc(m?.name)}"></label><label><span>Jawatan</span><select id="fr">${Object.keys(ROLE).map(k=>`<option value="${k}"${m?.role===k?' selected':''}>${ROLE[k]}</option>`).join('')}</select></label><label><span>${m?'PIN baru (kosongkan jika tidak ubah)':'PIN 6 angka'}</span><input id="fp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" ${m?'':'required'}></label>${m?`<label><span>Status</span><select id="fa"><option value="1">Aktif</option><option value="0"${m.active?'':' selected'}>Tidak aktif (tak boleh masuk)</option></select></label>`:''}<div class="acts"><button type="button" data-close>Batal</button><button class="pri">Simpan</button></div></form>`;$('dlg').showModal();
+$('mf').onsubmit=e=>{e.preventDefault();run(async()=>{try{await api('member',{id:m?.id,name:$('fn').value.trim(),role:$('fr').value,pin:$('fp').value,active:!m||$('fa').value==='1'})}catch(x){if($('dlg').open)$('dlg').close();throw x}$('dlg').close();say('Disimpan');await ahli()})}}
+$('tambah').onclick=()=>edit();$('senarai').onclick=e=>{const i=e.target.dataset.m;if(i)edit(mem.find(m=>m.id===i))};
+setInterval(()=>{if(!me||document.hidden||$('dlg').open||busy)return;if(tab==='leader')load(board);if(tab==='staf'&&Date.now()-camAt>12e4)load(async()=>{await loadToday();staf()})},60000);
+boot();
+}</script></body></html>
