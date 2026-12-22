@@ -1,0 +1,78 @@
+// ZAM OPERATION: salin gambar kebersihan ke Google Drive ini setiap 15 minit.
+// Jangan kongsi skrip ini. KUNCI di bawah membuka akses kepada gambar.
+const KUNCI = '@@KUNCI@@';
+const API = 'https://odqyyjeiabvkagmniayz.supabase.co/functions/v1/drive';
+
+// Jalankan fungsi ini SEKALI sahaja.
+function mula() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'salin') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('salin').timeBased().everyMinutes(15).create();
+  salin();
+  console.log('BERJAYA. Folder: ' + folderUtama().getUrl());
+}
+
+function salin() {
+  const kunci = LockService.getScriptLock();
+  if (!kunci.tryLock(1000)) return;
+  try {
+    const tamat = Date.now() + 270000, simpan = {}, utama = folderUtama();
+    let jumlah = 0;
+    panggil({ action: 'done', files: [], folder: utama.getUrl() });
+    while (Date.now() < tamat) {
+      const senarai = panggil({ action: 'next' }).files;
+      if (!senarai.length) break;
+      const siap = [];
+      try {
+        senarai.forEach(function (g) {
+          const t = Utilities.formatDate(new Date(g.taken_at), 'Asia/Kuala_Lumpur', 'HHmm');
+          const f = folder([g.day.slice(0, 7), g.day.slice(8), 'Lot ' + g.lot, g.area], utama, simpan);
+          const nama = [g.sesi, g.k, g.member_name, t].join('_').replace(/[\\\/:*?"<>|]/g, '-') + '.jpg';
+          const gambar = UrlFetchApp.fetch(g.url).getBlob().setName(nama);
+          siap.push({ photo: g.photo, file_id: f.createFile(gambar).getId() });
+        });
+      } finally {
+        if (siap.length) panggil({ action: 'done', files: siap, folder: utama.getUrl() });
+      }
+      jumlah += siap.length;
+    }
+    console.log(jumlah + ' gambar disalin');
+  } finally {
+    kunci.releaseLock();
+  }
+}
+
+function panggil(data) {
+  data.key = KUNCI;
+  const r = UrlFetchApp.fetch(API, { method: 'post', contentType: 'application/json', payload: JSON.stringify(data), muteHttpExceptions: true });
+  const j = JSON.parse(r.getContentText());
+  if (r.getResponseCode() !== 200) throw new Error(j.error);
+  return j;
+}
+
+function folderUtama() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('folder');
+  if (id) {
+    try {
+      const lama = DriveApp.getFolderById(id);
+      if (!lama.isTrashed()) return lama;
+    } catch (e) {}
+  }
+  const baru = DriveApp.createFolder('ZAM OPERATION');
+  p.setProperty('folder', baru.getId());
+  return baru;
+}
+
+function folder(nama, induk, simpan) {
+  let f = induk, laluan = '';
+  nama.forEach(function (n) {
+    laluan += '/' + n;
+    if (!simpan[laluan]) {
+      const ada = f.getFoldersByName(n);
+      simpan[laluan] = ada.hasNext() ? ada.next() : f.createFolder(n);
+    }
+    f = simpan[laluan];
+  });
+  return f;
+}
