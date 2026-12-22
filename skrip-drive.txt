@@ -1,16 +1,31 @@
 // ZAM OPERATION: salin gambar kebersihan ke Google Drive ini setiap 15 minit.
-// Jangan kongsi skrip ini. KUNCI di bawah membuka akses kepada gambar.
-const KUNCI = '@@KUNCI@@';
+// Skrip ini tiada kunci rahsia. Kunci dicipta sendiri dan disimpan dalam projek ini.
 const API = 'https://odqyyjeiabvkagmniayz.supabase.co/functions/v1/drive';
 
-// Jalankan fungsi ini SEKALI sahaja.
+// Jalankan fungsi ini, kemudian tekan Benarkan dalam ZAM OPERATION (tab Staf).
 function mula() {
+  folderUtama();
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'salin') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('salin').timeBased().everyMinutes(15).create();
-  salin();
-  console.log('BERJAYA. Folder: ' + folderUtama().getUrl());
+  const j = panggil({ action: 'pair' });
+  if (j.ok) {
+    salin();
+    console.log('BERJAYA. Folder: ' + folderUtama().getUrl());
+  } else {
+    console.log('KOD ANDA: ' + j.code + '. Tekan Benarkan dalam ZAM OPERATION jika kod sama.');
+  }
+}
+
+function kunciSaya() {
+  const p = PropertiesService.getScriptProperties();
+  let k = p.getProperty('kunci');
+  if (!k) {
+    k = Utilities.getUuid() + Utilities.getUuid();
+    p.setProperty('kunci', k);
+  }
+  return k;
 }
 
 function salin() {
@@ -44,7 +59,7 @@ function salin() {
 }
 
 function panggil(data) {
-  data.key = KUNCI;
+  data.key = kunciSaya();
   const r = UrlFetchApp.fetch(API, { method: 'post', contentType: 'application/json', payload: JSON.stringify(data), muteHttpExceptions: true });
   const j = JSON.parse(r.getContentText());
   if (r.getResponseCode() !== 200) throw new Error(j.error);
