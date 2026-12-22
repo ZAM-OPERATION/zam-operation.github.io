@@ -170,7 +170,7 @@ const tmpt=l=>/^\d/.test(l)?'Lot '+l:l;
 const waPelapor=(x,t)=>`${SLM(x)}\n\nTerima kasih kerana maklumkan perkara ini (report #${t.no}). Status sekarang: *${AST[t.status][1]}*.${t.reply?`\n${t.reply}`:'\nSaya akan semak dan ambil tindakan segera.'}${TTP()}`;
 const waArah=(x,t)=>`${SLM(x)}\n\nAda perkara yang perlu diperbaiki segera di *${tmpt(t.lot)}*:\n${t.body}\n\nMohon tolong uruskan hari ini dan maklumkan kepada saya bila siap. Kalau perlu barang atau bantuan, beritahu saya.${TTP()}`;
 const KIND={rosak:'Barang rosak',staf:'Aduan staf',baik:'Tambah baik'},AST={baru:['bad','Baru'],tindakan:['mu','Dalam tindakan'],selesai:['ok','Selesai']};
-const AI={rosak:['Dilihat oleh manager dan supervisor.','Barang apa, rosak macam mana, sejak bila?'],staf:['Sulit: hanya manager boleh baca. Supervisor tidak nampak.','Apa yang berlaku, siapa terlibat, bila?'],baik:['Dilihat oleh manager dan supervisor.','Apa yang boleh ditambah baik, dan cadangan anda?']};
+const AI={rosak:['Dilihat oleh manager dan supervisor.','Barang apa, rosak macam mana, sejak bila?'],staf:['Sulit: manager dan assistant manager boleh baca. Supervisor dan staf lain tidak nampak.','Apa yang berlaku, siapa terlibat, bila?'],baik:['Dilihat oleh manager dan supervisor.','Apa yang boleh ditambah baik, dan cadangan anda?']};
 let akind='rosak',apic=null,tik=[];const aapi=(a,d,f)=>api(a,d,f,'aduan');
 const jenis=k=>{akind=k;$('jenis').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('ainfo').textContent=AI[k][0];$('abody').placeholder=AI[k][1]};jenis('rosak');
 $('jenis').onclick=e=>{if(e.target.dataset.k)jenis(e.target.dataset.k)};
