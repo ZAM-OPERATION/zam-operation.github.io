@@ -248,7 +248,7 @@ const japi=(a,d)=>api(a,d,undefined,'jadual'),HR=['Isnin','Selasa','Rabu','Khami
 let J=null,jd='',js='';const tmb=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),hr=d=>(new Date(d+'T00:00:00Z').getUTCDay()+6)%7,tk=d=>`${+d.slice(8)} ${BL[d.slice(5,7)-1]}`,hari=d=>J&&d===J.today?'Hari ini':`${HR[hr(d)]}, ${tk(d)}`;
 const po=i=>J.people.find(p=>p.id===i),nm=s=>s.person_id?(po(s.person_id)?.name||'?')+(po(s.person_id)?.kind==='pt'?' (PT)':''):'PT',stn=i=>J.stations.find(s=>s.id===i)||{name:'?'},ttt=s=>stn(s.station_id).name+(s.lot?`, Lot ${s.lot}`:''),aktif=(d,h)=>J.slots.filter(s=>s.day===d&&s.shift===h&&!s.absent),cutiH=(d,p)=>J.leaves.some(l=>l.day===d&&l.person_id===p),mlm=(d,p)=>J.slots.some(s=>s.day===d&&s.shift==='Malam'&&s.person_id===p&&!s.absent);
 // Bertugas malam sahaja hari itu, tiada tugas siang
-const malamSahaja=(d,p)=>d>='2026-12-24'&&!!J&&!!p&&aktif(d,'Malam').some(s=>s.person_id===p)&&!aktif(d,'Siang').some(s=>s.person_id===p),jam12=t=>{const h=+t.slice(0,2);return `${h%12||12}.${t.slice(3)} ${h<12?'pagi':h<13?'tengah hari':h<19?'petang':'malam'}`};
+const malamSahaja=(d,p)=>d>='2026-12-23'&&!!J&&!!p&&aktif(d,'Malam').some(s=>s.person_id===p)&&!aktif(d,'Siang').some(s=>s.person_id===p),jam12=t=>{const h=+t.slice(0,2);return `${h%12||12}.${t.slice(3)} ${h<12?'pagi':h<13?'tengah hari':h<19?'petang':'malam'}`};
 function setJ(q){const w=J?.week;J=q;if(!jd||jd<q.week||jd>tmb(q.week,6)||w!==q.week)jd=q.today>=q.week&&q.today<=tmb(q.week,6)?(w===q.week&&jd?jd:q.today):q.week;if(!js)js=hour(now(),q.today)>=17?'Malam':'Siang';lukisJ()}
 async function jadual(w){load(muatHR);setJ(await japi('week',{week:w||J?.week}));if(J.boss||J.ubah)await muatHD()}
 // Clock in dan cuti
