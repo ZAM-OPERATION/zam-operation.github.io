@@ -8,3 +8,9 @@ Laman statik untuk GitHub Pages, dengan Supabase sebagai database, storan gambar
 - Database dan fungsi `api` sudah dipasang dalam projek Supabase "ZAM OPERATION"
 
 Jangan letak kunci `service_role` atau `secret` dalam repo ini.
+
+## Order malam
+- `order.html` : customer tulis order sendiri (`?m=12` untuk Meja 12)
+- `cashier.html` : skrin cashier; order dikey in ke POS secara manual
+- `qr-meja.html` : cetak QR meja (`qrcode.js`, lesen MIT)
+- Fungsi `pesanan` dan jadual `pesanan`, `pesanan_skrin`, `pesanan_tetap` dalam Supabase
