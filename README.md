@@ -15,3 +15,7 @@ Jangan letak kunci `service_role` atau `secret` dalam repo ini.
 - `pelayan.html` : pelayan semak meja mana sudah order (fungsi `meja`, login staf)
 - `qr-meja.html` : cetak QR meja (`qrcode.js`, lesen MIT)
 - Fungsi `pesanan` dan jadual `pesanan`, `pesanan_skrin`, `pesanan_tetap` dalam Supabase
+
+## KPI
+- `kpi.html` : kehadiran, prestasi kerja dan kenaikan gaji (Manager dan HR sahaja, disemak oleh fungsi `kpi`)
+- Jadual `hr_rekod` dan `kpi_nilai`. Tiada jumlah gaji disimpan.
