@@ -40,6 +40,7 @@ naikT=x=>x.naik&&x.thn?[x.naik.slice(0,4),`${nk(x)?`Lebih kurang ${tT(nk(x))} le
 const asas=()=>Q.staf.filter(JN[jenis][1]).filter(x=>tab==='gaji'||x.pantau);
 function lukis(){const A=asas(),K=tab==='kpi',sk=A.filter(x=>x.skor!=null),jh=A.reduce((a,x)=>a+x.kira,0),jt=A.reduce((a,x)=>a+x.tiada,0),jl=A.reduce((a,x)=>a+x.lewat,0),t=(v,l,c='')=>`<div><b class="${c}">${v}</b>${l}</div>`;
 $('m').innerHTML=`<div class="tab"><button data-t="kpi" aria-pressed="${K}">Kehadiran & prestasi</button><button data-t="gaji" aria-pressed="${!K}">Kenaikan gaji</button></div>
+${K&&Q.manager?'<a class="btn pri" href="nilai.html">Nilai staf dan lihat keputusan</a>':K?'<a class="btn" href="nilai.html">Lihat keputusan penilaian</a>':''}
 ${K?`<div class="bln"><button data-b="-1" aria-label="Bulan sebelum">‹</button><span>${bT(B)}</span><button data-b="1" aria-label="Bulan selepas"${B>=kl?' disabled':''}>›</button></div>`:''}
 <div class="tapis">${Object.entries(JN).map(([k,[n,f]])=>`<button data-j="${k}" aria-pressed="${k===jenis}">${n} (${Q.staf.filter(f).filter(x=>!K||x.pantau).length})</button>`).join('')}</div>
 <div class="sum">${K?t(jh+jt?Math.round(100*jh/(jh+jt))+'%':'-','Hadir bekerja')+t(jl,'Kali lewat',jl?'ams':'')+t(jt,'Hari tiada rekod',jt?'bad':'')+t(`${A.filter(x=>x.nilai).length}/${A.length}`,'Sudah dinilai')
